@@ -72,56 +72,74 @@
             padding-bottom: 4.5rem;
         }
 
+        /* Cada cuadro ocupa todo el escenario: la misma foto difuminada de fondo y la foto entera al centro.
+           Los costados (230px) dejan libre la tarjeta QR de la derecha y mantienen la foto centrada. */
         .photo-card-frame {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            max-width: 90vw;
-            max-height: 84vh;
-            opacity: 0;
-            transform: scale(0.95);
-            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
             position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4.5rem 230px 3.5rem;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
         }
         .photo-card-frame.active {
             opacity: 1;
+        }
+
+        .photo-bg {
+            position: absolute;
+            inset: -60px; /* el blur deja bordes transparentes: se estira para que no se vean */
+            background-position: center;
+            background-size: cover;
+            filter: blur(40px) brightness(0.45);
+        }
+
+        .photo-card {
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 1s ease-in-out;
+        }
+        .photo-card-frame.active .photo-card {
             transform: scale(1);
         }
 
         .slide-img {
-            max-width: 88vw;
-            max-height: 62vh;
+            display: block;
+            max-width: calc(100vw - 460px);
+            max-height: calc(100vh - 8rem);
             object-fit: contain;
-            border-radius: 16px 16px 0 0;
+            border-radius: 16px;
             box-shadow: 0 12px 48px rgba(0, 0, 0, 0.85);
             background-color: #120e0c;
         }
 
+        /* Crédito y dedicatorias van encima de la parte de abajo de la foto, sobre un degradado. */
+        .photo-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding-top: 3rem;
+            border-radius: 0 0 16px 16px;
+            background: linear-gradient(to top, rgba(8, 7, 6, 0.9) 45%, transparent);
+        }
+
         .photo-credit-bar {
-            width: 100%;
-            background: rgba(22, 18, 15, 0.95);
-            border: 1px solid rgba(229, 207, 179, 0.35);
-            border-top: none;
-            padding: 0.7rem 2rem;
-            text-align: center;
+            padding: 0.4rem 1.5rem;
             color: #e5cfb3;
             font-size: 1.3rem;
             font-weight: 600;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-            backdrop-filter: blur(10px);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
         }
 
         .photo-comments-container {
-            width: 100%;
-            background: rgba(30, 24, 19, 0.95);
-            border: 1px solid rgba(229, 207, 179, 0.35);
-            border-top: 1px solid rgba(229, 207, 179, 0.15);
-            border-radius: 0 0 16px 16px;
-            padding: 0.8rem 1.5rem;
+            padding: 0.2rem 1.5rem 0.9rem;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
-            min-height: 80px;
             transition: opacity 0.4s ease;
         }
 
@@ -597,12 +615,21 @@
             const newFrame = document.createElement('div');
             newFrame.className = 'photo-card-frame';
             newFrame.dataset.photoId = id;
-            newFrame.appendChild(record.img);
+            const bg = document.createElement('div');
+            bg.className = 'photo-bg';
+            bg.style.backgroundImage = `url(${JSON.stringify(record.img.src)})`; // ya está bajada: sale del caché
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.appendChild(record.img);
+            const overlay = document.createElement('div');
+            overlay.className = 'photo-overlay';
             const credit = document.createElement('div');
             credit.className = 'photo-credit-bar';
             credit.textContent = `📸 Subida por ${entry.photo.uploaderName || 'Invitado'}`;
-            newFrame.appendChild(credit);
-            renderPhotoComments(entry.photo, newFrame);
+            overlay.appendChild(credit);
+            renderPhotoComments(entry.photo, overlay);
+            card.appendChild(overlay);
+            newFrame.append(bg, card);
             stage.appendChild(newFrame);
 
             if (outgoing) setTimeout(() => outgoing.remove(), 1000); // fuera del rAF a propósito
