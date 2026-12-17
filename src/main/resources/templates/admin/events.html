@@ -73,6 +73,15 @@
         .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
         .btn-secondary { background: transparent; border: 1px solid var(--line-strong); color: var(--text-main); padding: 10px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; }
         .dialog-error { color: var(--danger); font-size: 0.9rem; margin-top: 10px; display: none; }
+        .brand-card { border: 1px solid var(--line-strong); border-radius: 10px; padding: 20px 22px; margin-bottom: 32px; }
+        .brand-card h2 { font: 800 1.7rem/1 var(--display); margin-bottom: 6px; }
+        .brand-card p { color: var(--text-sub); font-size: 0.95rem; margin-bottom: 14px; }
+        .brand-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+        /* Fondo oscuro como la pantalla del salón: el logo se ve como lo van a ver los invitados (en blanco). */
+        .brand-preview { background: #0f0c0a; border-radius: 8px; padding: 10px 16px; min-height: 60px; display: flex; align-items: center; }
+        .brand-preview img { height: 40px; width: auto; max-width: 220px; object-fit: contain; filter: brightness(0) invert(1); opacity: .8; }
+        .brand-card input[type=url], .brand-card input[type=text] { flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--smoking); color: var(--text-main); font-size: 0.95rem; }
+        .brand-status { min-height: 1.2em; font-size: 0.9rem; color: var(--text-sub); }
         @media (prefers-reduced-motion: reduce) { .fa-chevron-right { transition: none; } }
         @media (max-width: 640px) { .navbar { padding: 12px 16px; } .container { margin-top: 32px; padding: 0 16px; } }
     </style>
@@ -92,6 +101,25 @@
         </div>
         <button class="btn-new" id="btnNewEvent" th:if="${checkoutEnabled}"><i class="fa-solid fa-plus"></i> Crear nuevo evento</button>
     </div>
+
+    <section class="brand-card" th:if="${brand.partner()}" aria-labelledby="brandTitle">
+        <h2 id="brandTitle">Tu marca</h2>
+        <p>Tu logo aparece chiquito en la pantalla del salón y al pie del menú de invitados de todos tus eventos. Podés ocultarlo en un evento desde su panel. Mejor un PNG con fondo transparente.</p>
+        <div class="brand-row">
+            <div class="brand-preview"><img id="brandLogo" alt="Tu logo" th:src="${brand.logoUrl()}" th:hidden="${brand.logoUrl() == null}">
+                <span id="brandEmpty" th:hidden="${brand.logoUrl() != null}" style="color: var(--text-sub); font-size: 0.9rem;">Sin logo</span></div>
+            <label class="btn-secondary" style="cursor: pointer;"><i class="fa-solid fa-upload"></i> <span id="brandLogoLabel" th:text="${brand.logoUrl() != null} ? 'Cambiar logo' : 'Subir logo'">Subir logo</span>
+                <input type="file" id="brandLogoFile" accept="image/png,image/jpeg" style="display: none;">
+            </label>
+            <button type="button" class="btn-secondary" id="brandLogoRemove" th:hidden="${brand.logoUrl() == null}"><i class="fa-solid fa-trash"></i> Quitar</button>
+        </div>
+        <label for="brandLink" style="display: block; font-weight: 700; margin-bottom: 6px;">Link para "Pedí tu presupuesto" (opcional)</label>
+        <div class="brand-row">
+            <input type="text" id="brandLink" inputmode="url" maxlength="255" placeholder="instagram.com/tuestudio" th:value="${brand.link()}">
+            <button type="button" class="btn-secondary" id="brandLinkSave"><i class="fa-solid fa-check"></i> Guardar link</button>
+        </div>
+        <div class="brand-status" id="brandStatus" role="status"></div>
+    </section>
 
     <div class="events-list" th:if="${!events.isEmpty()}">
         <a class="event-card" th:each="ev : ${events}" th:href="@{'/admin/eventos/' + ${ev.slug()} + ${ev.configured() ? '' : '/wizard'}}">
@@ -140,6 +168,63 @@
         window.location.href = '/admin/login';
     });
 
+</script>
+
+<script th:if="${brand.partner()}">
+    (function setupBrand() {
+        const status = document.getElementById('brandStatus');
+        function show(text, kind) {
+            status.style.color = kind === 'ok' ? 'var(--ok)' : kind === 'error' ? 'var(--danger)' : 'var(--text-sub)';
+            status.textContent = text;
+        }
+        async function call(method, path, body) {
+            const options = { method };
+            if (body instanceof FormData) options.body = body;
+            else if (body !== undefined) { options.headers = { 'Content-Type': 'application/json' }; options.body = JSON.stringify(body); }
+            const res = await fetch('/api/v1/admin/brand' + path, options);
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 413) throw new Error('El logo no puede superar los 2 MB.');
+            if (!res.ok) throw new Error(data.message || 'No pudimos guardar el cambio. Probá de nuevo.');
+            return data;
+        }
+        function renderLogo(url) {
+            const img = document.getElementById('brandLogo');
+            img.hidden = !url;
+            if (url) img.src = url;
+            document.getElementById('brandEmpty').hidden = !!url;
+            document.getElementById('brandLogoRemove').hidden = !url;
+            document.getElementById('brandLogoLabel').textContent = url ? 'Cambiar logo' : 'Subir logo';
+        }
+        document.getElementById('brandLogoFile').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { show('El logo no puede superar los 2 MB.', 'error'); return; }
+            show('Subiendo logo…');
+            try {
+                const form = new FormData();
+                form.append('file', file, file.name);
+                renderLogo((await call('POST', '/logo', form)).logoUrl);
+                show('Listo, guardamos tu logo.', 'ok');
+            } catch (err) { show(err.message, 'error'); }
+        });
+        document.getElementById('brandLogoRemove').addEventListener('click', async () => {
+            try {
+                await call('DELETE', '/logo');
+                renderLogo(null);
+                show('Listo, quitamos tu logo.', 'ok');
+            } catch (err) { show(err.message, 'error'); }
+        });
+        document.getElementById('brandLinkSave').addEventListener('click', async () => {
+            const input = document.getElementById('brandLink');
+            show('Guardando…');
+            try {
+                const saved = await call('PUT', '/link', { link: input.value });
+                input.value = saved.link || '';
+                show(saved.link ? 'Listo, guardamos el link.' : 'Listo, quitamos el link.', 'ok');
+            } catch (err) { show(err.message, 'error'); }
+        });
+    })();
 </script>
 
 <script th:if="${checkoutEnabled}">

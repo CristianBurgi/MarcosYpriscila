@@ -48,6 +48,40 @@
             align-items: center;
             gap: 10px;
         }
+        /* Marca del socio (fotógrafo o salón): discreta, en blanco, sin importar los colores del logo. */
+        .partner-logo {
+            display: block;
+            width: auto;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.75;
+        }
+        .salon-header .partner-logo {
+            height: 46px;
+            max-width: 260px;
+        }
+        .qr-partner {
+            border-top: 1px solid rgba(229, 207, 179, 0.25);
+            padding-top: 10px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .qr-partner[hidden] {
+            display: none;
+        }
+        .qr-partner span {
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(243, 229, 211, 0.6);
+        }
+        .qr-partner .partner-logo {
+            height: 34px;
+            max-width: 140px;
+        }
         .header-tag {
             background: rgba(229, 207, 179, 0.12);
             border: 1px solid rgba(229, 207, 179, 0.35);
@@ -385,6 +419,7 @@
         <div class="event-brand">
             <i class="fa-solid fa-gem" style="color: #e5cfb3; -webkit-text-fill-color: initial; font-size: 1.5rem;"></i> <span id="event-brand"></span>
         </div>
+        <img class="partner-logo" id="partner-logo-header" alt="" hidden>
     </header>
 
     <!-- Tarjeta Flotante Vertical con Código QR para los invitados -->
@@ -395,6 +430,10 @@
         <div class="qr-text-group">
             <div class="qr-title">Sacá una foto y aparecé en la pantalla 📸</div>
             <div class="qr-subtitle">Escaneá el código con la cámara de tu celular</div>
+            <div class="qr-partner" id="partner-qr" hidden>
+                <span>Fotos por</span>
+                <img class="partner-logo" id="partner-logo-qr" alt="">
+            </div>
         </div>
     </div>
 
@@ -423,7 +462,16 @@
         document.getElementById('event-qr').src = `${EVENT_API}/qr?size=400`;
         fetch(EVENT_API)
             .then(r => r.ok ? r.json() : null)
-            .then(ev => { if (ev && ev.name) document.getElementById('event-brand').textContent = ev.name.toUpperCase(); })
+            .then(ev => {
+                if (ev && ev.name) document.getElementById('event-brand').textContent = ev.name.toUpperCase();
+                // Marca del socio: arriba a la derecha y en la tarjeta del QR. La URL la arma el servidor.
+                if (ev && ev.partnerLogoUrl) {
+                    document.getElementById('partner-logo-header').src = ev.partnerLogoUrl;
+                    document.getElementById('partner-logo-header').hidden = false;
+                    document.getElementById('partner-logo-qr').src = ev.partnerLogoUrl;
+                    document.getElementById('partner-qr').hidden = false;
+                }
+            })
             .catch(() => {});
 
         // ─── Fase 9.0 (Bloque B): rotación justa, precarga limitada y resync ───────────

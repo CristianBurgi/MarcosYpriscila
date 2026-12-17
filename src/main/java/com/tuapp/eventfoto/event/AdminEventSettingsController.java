@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Map;
+
 /**
  * Wizard de onboarding y tarjeta "Personalización": los mismos endpoints para los dos. Están en
  * {@link WizardRouteExceptions}, así que responden aunque el wizard no esté completo; el acceso al evento
@@ -43,6 +45,16 @@ public class AdminEventSettingsController {
     public ResponseEntity<EventSettingsDTO> removeImage(@OwnedEvent Event event) {
         settingsService.removeImage(event);
         return ResponseEntity.ok(settingsService.view(event.getId()));
+    }
+
+    /** PUT .../branding/partner   body: {"show": false} oculta la marca del socio en este evento. */
+    @PutMapping("/branding/partner")
+    public ResponseEntity<Map<String, Boolean>> showPartnerBrand(@OwnedEvent Event event, @RequestBody PartnerBrandRequest request) {
+        settingsService.setShowPartnerBrand(event, request.show());
+        return ResponseEntity.ok(Map.of("show", request.show()));
+    }
+
+    public record PartnerBrandRequest(boolean show) {
     }
 
     /** "Ir a mi panel". Idempotente. */

@@ -45,6 +45,40 @@
             padding: 1rem 1.25rem 0;
         }
 
+        /* Marca del socio: discreta, en blanco, sin importar los colores del logo. */
+        .partner-foot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 28px auto 22px;
+            opacity: 0.85;
+        }
+        .partner-foot[hidden], .partner-link[hidden] {
+            display: none;
+        }
+        .partner-foot span {
+            font-size: 0.68rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--cream-muted);
+        }
+        .partner-logo {
+            height: 34px;
+            width: auto;
+            max-width: 200px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.75;
+        }
+        .partner-link {
+            font-size: 0.85rem;
+            color: var(--cream-muted);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(230, 207, 160, 0.35);
+            padding: 6px 2px 2px;
+        }
+
         @keyframes fadeInDown {
             from { opacity: 0; transform: translateY(-15px); }
             to { opacity: 1; transform: translateY(0); }
@@ -85,6 +119,13 @@
         </a>
     </main>
 
+    <!-- Marca del socio (fotógrafo o salón): solo si el evento la tiene -->
+    <footer class="partner-foot" id="partner-foot" hidden>
+        <span>Un servicio de</span>
+        <img class="partner-logo" id="partner-logo" alt="Logo de quien ofrece el servicio">
+        <a class="partner-link" id="partner-link" target="_blank" rel="noopener" hidden>Pedí tu presupuesto</a>
+    </footer>
+
     <script>
         const SLUG = window.EVENT_SLUG;
 
@@ -121,6 +162,16 @@
                     namesEl.textContent = eventData.name;
                 }
 
+                if (eventData.partnerLogoUrl) {
+                    document.getElementById('partner-logo').src = eventData.partnerLogoUrl;
+                    // El servidor ya valida el link; igual solo se usa si es http(s).
+                    const link = document.getElementById('partner-link');
+                    if (/^https?:\/\//i.test(eventData.partnerLink || '')) {
+                        link.href = eventData.partnerLink;
+                        link.hidden = false;
+                    }
+                    document.getElementById('partner-foot').hidden = false;
+                }
                 const dateEl = document.getElementById('event-date');
                 if (dateEl && eventData.eventDate) {
                     const formatted = formatEventDateForDisplay(eventData.eventDate);

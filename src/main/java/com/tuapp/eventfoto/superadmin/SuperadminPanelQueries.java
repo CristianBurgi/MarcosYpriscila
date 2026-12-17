@@ -29,7 +29,7 @@ public interface SuperadminPanelQueries extends Repository<Event, UUID> {
     @Query("""
             select new com.tuapp.eventfoto.superadmin.dto.PanelEventRow(
                 e.id, e.name, e.slug, o.id, o.email,
-                case when o.passwordHash is null or o.passwordHash = '' then true else false end,
+                case when o.passwordHash is null or o.passwordHash = '' then true else false end, o.partner,
                 e.eventDate, e.origin, e.originReason, e.isActive, e.wizardCompletedAt, e.retentionOverrideUntil,
                 e.expiryReminderSentAt, e.purgedAt, e.createdAt)
             from Event e join e.organizer o
