@@ -2,6 +2,7 @@ package com.tuapp.eventfoto.superadmin;
 
 import com.tuapp.eventfoto.demo.DemoService;
 import com.tuapp.eventfoto.event.EventLifecycleService;
+import com.tuapp.eventfoto.organizer.PartnerBrandService;
 import com.tuapp.eventfoto.superadmin.dto.CreateFreeEventRequestDTO;
 import com.tuapp.eventfoto.superadmin.dto.CreateFreeEventResponseDTO;
 import jakarta.validation.Valid;
@@ -35,6 +36,7 @@ public class SuperadminEventController {
     private final SuperadminPanelService panelService;
     private final EventLifecycleService eventLifecycleService;
     private final DemoService demoService;
+    private final PartnerBrandService partnerBrandService;
 
     public record RetentionRequest(LocalDate until) {
     }
@@ -71,6 +73,18 @@ public class SuperadminEventController {
             }
         }, link -> "generado (el anterior queda invalidado)");
         return Map.of("activationLink", activationLink);
+    }
+
+    public record PartnerRequest(boolean enabled) {
+    }
+
+    /** Socio (fotógrafo o salón): habilita "Tu marca" en su panel. Apagarlo oculta el logo pero no lo borra. */
+    @PostMapping("/organizers/{organizerId}/partner")
+    public PartnerBrandService.View setPartner(@PathVariable UUID organizerId, @RequestBody PartnerRequest request,
+                                               Authentication auth) {
+        return audited(auth, request.enabled() ? "activar-socio" : "desactivar-socio", "organizer " + organizerId,
+                () -> partnerBrandService.setPartner(organizerId, request.enabled()),
+                v -> v.partner() ? "socio" : "no socio");
     }
 
     @PostMapping("/events/{eventId}/retention")

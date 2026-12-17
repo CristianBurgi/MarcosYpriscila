@@ -97,6 +97,11 @@ public class Event {
     @Column(nullable = false)
     private short checklist = 0;
 
+    /** Si el organizador es socio, su logo se ve en la pantalla y el menú de este evento (salvo que lo apague). */
+    @Builder.Default
+    @Column(name = "show_partner_brand", nullable = false)
+    private boolean showPartnerBrand = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

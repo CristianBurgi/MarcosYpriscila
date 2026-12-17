@@ -45,7 +45,8 @@
                 <td>
                     <a class="name" th:href="@{/e/{slug}(slug=${e.slug()})}" target="_blank" rel="noopener" th:text="${e.name()}">Evento</a>
                     <span class="sub"><span th:text="${e.organizerEmail()}">mail</span>
-                        <span th:if="${e.organizerPending()}" class="tag tag-warn tag-plain">sin activar</span></span>
+                        <span th:if="${e.organizerPending()}" class="tag tag-warn tag-plain">sin activar</span>
+                        <span th:if="${e.organizerPartner()}" class="tag tag-plain">socio</span></span>
                 </td>
                 <td class="when" th:text="${fmt.day(e.eventDate())}">—</td>
                 <td>
@@ -73,6 +74,10 @@
                     <button type="button" class="btn btn-sm" data-action="resend-mail"
                             th:if="${v.purchased()}"
                             th:data-id="${e.id()}" th:data-name="${e.name()}" th:data-email="${e.organizerEmail()}">Reenviar mail</button>
+                    <button type="button" class="btn btn-sm" data-action="partner"
+                            th:data-id="${e.organizerId()}" th:data-email="${e.organizerEmail()}"
+                            th:data-partner="${e.organizerPartner()}"
+                            th:text="${e.organizerPartner()} ? 'Quitar socio' : 'Hacer socio'">Hacer socio</button>
                 </td>
             </tr>
             </tbody>
@@ -90,6 +95,6 @@
 </main>
 
 <dialog th:replace="~{superadmin/nav :: dialog}"></dialog>
-<script src="/js/superadmin.js?v=1"></script>
+<script src="/js/superadmin.js?v=2"></script>
 </body>
 </html>

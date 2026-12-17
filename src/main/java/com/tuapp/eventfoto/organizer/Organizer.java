@@ -39,6 +39,19 @@ public class Organizer {
     @Column(name = "token_version", nullable = false)
     private int tokenVersion = 0;
 
+    /** Socio (fotógrafo o salón): lo activa el superadmin; habilita la marca propia en sus eventos. */
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean partner = false;
+
+    /** Logo del socio: partners/{id}/{uuid}.png, o null. */
+    @Column(name = "partner_logo_key")
+    private String partnerLogoKey;
+
+    /** Link del socio (http/https ya validado), o null. */
+    @Column(name = "partner_link")
+    private String partnerLink;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

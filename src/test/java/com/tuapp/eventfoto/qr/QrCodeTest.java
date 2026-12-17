@@ -58,7 +58,7 @@ class QrCodeTest {
     @DisplayName("Endpoint GET /api/v1/events/{slug}/qr debe responder con imagen PNG")
     void shouldReturnQrCodePngFromEndpoint() throws Exception {
         UUID eventId = UUID.randomUUID();
-        EventResponseDTO eventDto = new EventResponseDTO(eventId, "Evento de Prueba", "evento-demo-k7m2xq9p", LocalDate.now(), true, Instant.now(), UploadWindow.Status.OPEN, null, null);
+        EventResponseDTO eventDto = new EventResponseDTO(eventId, "Evento de Prueba", "evento-demo-k7m2xq9p", LocalDate.now(), true, Instant.now(), UploadWindow.Status.OPEN, null, null, null, null);
         when(eventService.getEventBySlug(anyString())).thenReturn(eventDto);
 
         mockMvc.perform(get("/api/v1/events/evento-demo-k7m2xq9p/qr")
@@ -71,7 +71,7 @@ class QrCodeTest {
     @Test
     @DisplayName("El QR apunta a APP_BASE_URL aunque la request llegue con otro host (X-Forwarded-Host)")
     void qrTargetComesOnlyFromAppBaseUrl() throws Exception {
-        EventResponseDTO eventDto = new EventResponseDTO(UUID.randomUUID(), "Boda", "evento-demo-k7m2xq9p", LocalDate.now(), true, Instant.now(), UploadWindow.Status.OPEN, null, null);
+        EventResponseDTO eventDto = new EventResponseDTO(UUID.randomUUID(), "Boda", "evento-demo-k7m2xq9p", LocalDate.now(), true, Instant.now(), UploadWindow.Status.OPEN, null, null, null, null);
         when(eventService.getEventBySlug(anyString())).thenReturn(eventDto);
 
         byte[] png = mockMvc.perform(get("/api/v1/events/evento-demo-k7m2xq9p/qr")

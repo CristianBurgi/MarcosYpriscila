@@ -105,6 +105,10 @@ public class EventSettingsService {
         return key;
     }
 
+    public void setShowPartnerBrand(Event event, boolean show) {
+        eventRepository.updateShowPartnerBrand(event.getId(), show);
+    }
+
     public void removeImage(Event event) {
         swapImageKey(event, null);
     }

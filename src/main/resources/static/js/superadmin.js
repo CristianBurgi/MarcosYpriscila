@@ -26,6 +26,18 @@
             url: `/api/v1/superadmin/organizers/${d.id}/resend-activation`,
             okHtml: r => linkBox('Link nuevo (copialo ahora, no se vuelve a mostrar):', r.activationLink)
         }),
+        'partner': d => {
+            const enable = d.partner !== 'true';
+            return {
+                title: enable ? 'Hacer socio' : 'Quitar socio',
+                text: enable
+                    ? `${d.email} va a poder subir su logo y un link en "Mis eventos". Se ve, discreto, en la pantalla y el menú de todos sus eventos.`
+                    : `El logo de ${d.email} deja de verse en sus eventos. No se borra: si lo volvés a hacer socio, aparece de nuevo.`,
+                url: `/api/v1/superadmin/organizers/${d.id}/partner`,
+                body: () => ({enabled: enable}),
+                ok: r => r.partner ? 'Listo: la cuenta es socia.' : 'Listo: la cuenta ya no es socia.'
+            };
+        },
         'resend-mail': d => ({
             title: 'Reenviar mail de confirmación',
             text: `Se reenvía "Tu evento está listo" de "${d.name}" a ${d.email}.`,

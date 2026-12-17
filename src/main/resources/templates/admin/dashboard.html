@@ -440,6 +440,10 @@
             </label>
             <button type="button" class="btn btn-toggle-event" id="btnRemoveImage" th:hidden="${settings.backgroundImageUrl() == null}"><i class="fa-solid fa-trash"></i> Quitar</button>
         </div>
+        <label th:if="${partner}" style="display: flex; gap: 10px; align-items: center; color: #E4E1E6; font-weight: 600; margin-top: 16px; cursor: pointer;">
+            <input type="checkbox" id="partnerBrandToggle" th:checked="${showPartnerBrand}" style="width: 18px; height: 18px; accent-color: #D9C29A;">
+            Mostrar mi marca en la pantalla y el menú de este evento
+        </label>
         <div id="brandingStatus" role="status" style="color: #A39FA8; font-size: 0.88rem; min-height: 1.2em; margin-top: 10px;"></div>
     </div>
 
@@ -936,6 +940,15 @@
                 renderImage(saved.backgroundImageUrl);
                 show('Listo, guardamos la imagen.', 'ok');
             } catch (err) { show(err.message || 'No pudimos leer la imagen. Probá con otra.', 'error'); }
+        });
+
+        const partnerToggle = document.getElementById('partnerBrandToggle');
+        if (partnerToggle) partnerToggle.addEventListener('change', async () => {
+            show('Guardando…');
+            try {
+                await call('PUT', '/branding/partner', { show: partnerToggle.checked });
+                show(partnerToggle.checked ? 'Listo, tu marca se ve en este evento.' : 'Listo, tu marca no se ve en este evento.', 'ok');
+            } catch (e) { partnerToggle.checked = !partnerToggle.checked; show(e.message, 'error'); }
         });
 
         document.getElementById('btnRemoveImage').addEventListener('click', async () => {

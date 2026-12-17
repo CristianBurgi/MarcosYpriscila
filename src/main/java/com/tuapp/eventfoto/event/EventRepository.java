@@ -94,6 +94,11 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     @Query("update Event e set e.backgroundImageKey = :key where e.id = :id")
     int updateBackgroundImageKey(@Param("id") UUID id, @Param("key") String key);
 
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("update Event e set e.showPartnerBrand = :show where e.id = :id")
+    int updateShowPartnerBrand(@Param("id") UUID id, @Param("show") boolean show);
+
     @Query("select e.backgroundImageKey from Event e where e.id = :id")
     String findBackgroundImageKey(@Param("id") UUID id);
 

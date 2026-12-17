@@ -3,6 +3,7 @@ package com.tuapp.eventfoto.admin;
 import com.tuapp.eventfoto.comment.CommentService;
 import com.tuapp.eventfoto.comment.dto.CommentResponseDTO;
 import com.tuapp.eventfoto.common.config.AppUrls;
+import com.tuapp.eventfoto.organizer.PartnerBrandService;
 import com.tuapp.eventfoto.event.Event;
 import com.tuapp.eventfoto.event.EventAccessService;
 import com.tuapp.eventfoto.event.EventSettingsService;
@@ -46,6 +47,7 @@ public class AdminViewController {
     private final GuestQuotaService guestQuotaService;
     private final EventSettingsService eventSettingsService;
     private final UploadWindow uploadWindow;
+    private final PartnerBrandService partnerBrandService;
 
     /** Con el checkout apagado no aparece el botón "Crear nuevo evento". */
     @org.springframework.beans.factory.annotation.Value("${app.checkout.enabled:false}")
@@ -65,13 +67,14 @@ public class AdminViewController {
     public String myEvents(@AuthenticationPrincipal UUID organizerId, Model model) {
         model.addAttribute("events", eventAccessService.listOwnedEvents(organizerId));
         model.addAttribute("checkoutEnabled", checkoutEnabled);
+        model.addAttribute("brand", partnerBrandService.view(organizerId));
         return "admin/events";
     }
 
     @GetMapping("/eventos/{slug}")
     public String dashboard(@OwnedEvent Event ownedEvent, Model model) {
         String slug = ownedEvent.getSlug();
-        EventResponseDTO event = EventResponseDTO.fromEntity(ownedEvent, uploadWindow);
+        EventResponseDTO event = EventResponseDTO.fromEntity(ownedEvent, uploadWindow, PartnerBrandService.PublicBrand.NONE);
         long totalPhotos = photoService.countTotalPhotos(slug);
         long totalMessages = messageService.countTotalMessages(slug);
 
@@ -93,6 +96,9 @@ public class AdminViewController {
         model.addAttribute("messages", messages);
         model.addAttribute("photoComments", photoComments);
         addSettings(ownedEvent, model);
+        // Marca del socio: el interruptor por evento solo aparece si la cuenta es socia.
+        model.addAttribute("partner", partnerBrandService.view(ownedEvent.getOrganizer().getId()).partner());
+        model.addAttribute("showPartnerBrand", ownedEvent.isShowPartnerBrand());
         // Reglas del ciclo de vida para el organizador (hora de Argentina). El panel exige wizard completo: hay fecha.
         LocalDate eventDate = ownedEvent.getEventDate();
         model.addAttribute("uploadFrom", UploadWindow.day(eventDate.minusDays(1)));
